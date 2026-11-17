@@ -1235,6 +1235,8 @@ static void SetSafetyNetProps() {
         {"ro.boot.verifiedbootstate", "green"},
         {"ro.boot.veritymode", "enforcing"},
         {"ro.boot.warranty_bit", "0"},
+        {"ro.boot.bl_state", "0"},
+        {"ro.boot.write_protect", "1"},
         {"ro.warranty_bit", "0"},
         {"ro.debuggable", "0"},
         {"ro.force.debuggable", "0"},
