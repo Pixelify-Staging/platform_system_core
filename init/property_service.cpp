@@ -1329,6 +1329,39 @@ void LoadVbMetaOverrides() {
     }
 }
 
+static bool IsValidSecurityPatchDate(const std::string& patch) {
+    if (patch.size() != 10 || patch[4] != '-' || patch[7] != '-') {
+        return false;
+    }
+    for (size_t i = 0; i < patch.size(); ++i) {
+        if (i == 4 || i == 7) continue;
+        if (patch[i] < '0' || patch[i] > '9') {
+            return false;
+        }
+    }
+    return true;
+}
+
+static void LoadSecurityPatchOverrides() {
+    std::string patch = android::base::GetProperty("persist.sys.pif.security_patch", "");
+    if (patch.empty()) {
+        patch = android::base::GetProperty("persist.sys.keystore_compat.security_patch", "");
+    }
+    if (!IsValidSecurityPatchDate(patch)) {
+        return;
+    }
+
+    std::string error;
+    uint32_t res = PropertySetNoSocket("ro.build.version.security_patch", patch, &error);
+    if (res == PROP_SUCCESS) {
+        LOG(INFO) << "LoadSecurityPatchOverrides: Overrode 'ro.build.version.security_patch' to '"
+                  << patch << "'";
+    } else {
+        LOG(ERROR) << "LoadSecurityPatchOverrides: Failed to override 'ro.build.version.security_patch' to '"
+                   << patch << "': err=" << res << " (" << error << ")";
+    }
+}
+
 void PropertyLoadBootDefaults() {
     // We read the properties and their values into a map, in order to always allow properties
     // loaded in the later property files to override the properties in loaded in the earlier
@@ -1676,6 +1709,7 @@ static void HandleInitSocket() {
             weaken_prop_override_security = true;
 
             LoadVbMetaOverrides();
+            LoadSecurityPatchOverrides();
 
             weaken_prop_override_security = false;
 
